@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Silver Sluggers Baseball</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C96A;
+      --gold-dark: #9A7A2E;
+      --silver: #B8BCC4;
+      --silver-light: #D8DCE4;
+      --silver-dark: #7A7E86;
+      --white: #F5F5F0;
+      --off-white: #EEEEE8;
+      --dark: #111114;
+      --mid: #222226;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--dark);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 3rem;
+      height: 68px;
+      background: rgba(10,10,12,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(201,168,76,0.25);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-logo span { color: var(--silver-light); }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--silver-light);
+      text-decoration: none;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+      cursor: pointer;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    /* ── PAGES ── */
+    .page { display: none; padding-top: 68px; min-height: 100vh; }
+    .page.active { display: block; }
+
+    /* ── HOME ── */
+    #home {
+      background: var(--dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero {
+      min-height: calc(100vh - 68px);
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center;
+      position: relative;
+      padding: 4rem 2rem;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(184,188,196,0.05) 0%, transparent 60%);
+    }
+
+    .hero-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold-dark);
+      padding: 0.35rem 1rem;
+      border-radius: 2px;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 14vw, 12rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    .hero-title .gold { color: var(--gold); }
+    .hero-title .silver { color: var(--silver-light); }
+
+    .hero-subtitle {
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--silver);
+      letter-spacing: 0.06em;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .hero-cta {
+      margin-top: 3rem;
+      display: flex; gap: 1rem;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: var(--dark);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.85rem 2rem;
+      border: none; cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--silver-light);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.85rem 2rem;
+      border: 1px solid var(--silver-dark);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, transform 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--silver-light); color: var(--white); transform: translateY(-2px); }
+
+    .divider-line {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--silver));
+      margin: 3rem auto;
+    }
+
+    .stats-strip {
+      display: flex; justify-content: center; gap: 4rem;
+      padding: 3rem 2rem;
+      border-top: 1px solid rgba(201,168,76,0.15);
+      background: rgba(255,255,255,0.02);
+      flex-wrap: wrap;
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-top: 0.3rem;
+    }
+
+    /* ── SECTION COMMONS ── */
+    .section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      letter-spacing: 0.04em;
+      color: var(--white);
+      margin-bottom: 0.4rem;
+    }
+    .section-title span { color: var(--gold); }
+    .section-sub {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--silver-dark);
+      margin-bottom: 3rem;
+    }
+
+    /* ── SCHEDULE ── */
+    #schedule { background: var(--dark); }
+
+    .schedule-table {
+      width: 100%; border-collapse: collapse;
+    }
+    .schedule-table thead th {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(201,168,76,0.3);
+      text-align: left;
+    }
+    .schedule-table tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.15s;
+    }
+    .schedule-table tbody tr:hover { background: rgba(201,168,76,0.05); }
+    .schedule-table tbody td {
+      padding: 1rem;
+      font-size: 0.92rem;
+      color: var(--silver-light);
+      vertical-align: middle;
+    }
+    .schedule-table tbody td:first-child { color: var(--white); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+    }
+    .badge-win  { background: rgba(100,200,100,0.15); color: #80E080; }
+    .badge-loss { background: rgba(220,80,80,0.15);   color: #E08080; }
+    .badge-upcoming { background: rgba(201,168,76,0.15); color: var(--gold); }
+
+    /* ── ROSTER ── */
+    #roster { background: var(--mid); }
+    #roster .section { max-width: 1100px; }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1.5rem;
+    }
+    .player-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(201,168,76,0.12);
+      padding: 1.5rem 1rem 1.2rem;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .player-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+    }
+    .player-avatar {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-dark), var(--silver-dark));
+      margin: 0 auto 1rem;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      color: var(--white);
+    }
+    .player-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.95rem;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+    }
+    .player-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--white);
+      margin: 0.25rem 0;
+    }
+    .player-pos {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--silver-dark);
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--dark); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+    @media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; } }
+
+    .about-text p {
+      color: var(--silver-light);
+      line-height: 1.8;
+      margin-bottom: 1.2rem;
+      font-size: 0.97rem;
+    }
+    .about-text p strong { color: var(--gold); }
+
+    .about-box {
+      background: rgba(201,168,76,0.06);
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 2.5rem;
+    }
+    .about-box h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .about-item {
+      display: flex; gap: 1rem;
+      margin-bottom: 1.2rem;
+      align-items: flex-start;
+    }
+    .about-icon {
+      width: 36px; height: 36px; flex-shrink: 0;
+      background: rgba(201,168,76,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .about-item-text strong {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--silver-light);
+      margin-bottom: 0.2rem;
+    }
+    .about-item-text span {
+      font-size: 0.88rem;
+      color: var(--silver-dark);
+    }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--mid); }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+    @media (max-width: 700px) { .contact-grid { grid-template-columns: 1fr; } }
+
+    .contact-info h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .contact-row {
+      display: flex; gap: 1rem; align-items: flex-start;
+      margin-bottom: 1.4rem;
+    }
+    .contact-icon {
+      width: 38px; height: 38px; flex-shrink: 0;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .contact-label {
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--silver-dark); margin-bottom: 0.2rem;
+    }
+    .contact-val { font-size: 0.95rem; color: var(--white); }
+
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label {
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--silver-dark);
+    }
+    .form-group input,
+    .form-group textarea {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--white);
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--gold); }
+    .form-group textarea { min-height: 110px; }
+
+    /* ── PHOTOS ── */
+    #photos { background: var(--dark); }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 600px) { .photos-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .photo-slot {
+      aspect-ratio: 4/3;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed rgba(201,168,76,0.2);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0.5rem;
+      color: var(--silver-dark);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .photo-slot:hover {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.04);
+    }
+    .photo-slot.filled { border-style: solid; border-color: rgba(201,168,76,0.15); }
+    .photo-slot img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+    .photo-placeholder-icon { font-size: 2rem; opacity: 0.4; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #0a0a0c;
+      border-top: 1px solid rgba(201,168,76,0.12);
+      padding: 2.5rem;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .footer-logo span { color: var(--silver-light); }
+    footer p {
+      font-size: 0.78rem;
+      color: var(--silver-dark);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" onclick="showPage('home')">Silver <span>Sluggers</span></a>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')"     class="active" id="nav-home">Home</a></li>
+    <li><a onclick="showPage('schedule')" id="nav-schedule">Schedule</a></li>
+    <li><a onclick="showPage('roster')"   id="nav-roster">Roster</a></li>
+    <li><a onclick="showPage('about')"    id="nav-about">About</a></li>
+    <li><a onclick="showPage('photos')"   id="nav-photos">Photos</a></li>
+    <li><a onclick="showPage('contact')"  id="nav-contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div id="home" class="page active">
+  <div class="hero">
+    <div class="hero-badge">Est. 2024 · 2× Plano World Champions</div>
+    <h1 class="hero-title">
+      <span class="gold">Silver</span><br>
+      <span class="silver">Sluggers</span>
+    </h1>
+    <p class="hero-subtitle">Dallas, Texas · Playing with Grit &amp; Glory</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="showPage('schedule')">View Schedule</button>
+      <button class="btn-secondary" onclick="showPage('contact')">Contact</button>
+    </div>
+  </div>
+  <div class="stats-strip">
+    <div class="stat"><div class="stat-num">2024</div><div class="stat-label">Est.</div></div>
+    <div class="stat"><div class="stat-num">2×</div><div class="stat-label">Plano World Champs</div></div>
+    <div class="stat"><div class="stat-num">2</div><div class="stat-label">Wins This Season</div></div>
+    <div class="stat"><div class="stat-num">0</div><div class="stat-label">Losses This Season</div></div>
+  </div>
+</div>
+
+<!-- ══════════════ SCHEDULE ══════════════ -->
+<div id="schedule" class="page">
+  <div class="section">
+    <div class="section-sub">2026 Season</div>
+    <h2 class="section-title">Game <span>Schedule</span></h2>
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Opponent</th>
+          <th>Location</th>
+          <th>Time</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>May 12</td><td>Padres</td><td>Carpenter Park – Plano</td><td>6:30 PM</td><td><span class="badge badge-win">Sluggers Win</span></td></tr>
+        <tr><td>May 17</td><td>T-Birds</td><td>Carpenter Park – Plano</td><td>6:30 PM</td><td><span class="badge badge-loss">Sluggers Almost Won</span></td></tr>
+        <tr><td>TBD</td><td>TBD</td><td>Carpenter Park – Plano</td><td>6:30 PM</td><td><span class="badge badge-upcoming">Not Yet Scheduled</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ ROSTER ══════════════ -->
+<div id="roster" class="page">
+  <div class="section">
+    <div class="section-sub">2025 Squad</div>
+    <h2 class="section-title">The <span>Roster</span></h2>
+    <div class="roster-grid" id="rosterGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════ ABOUT ══════════════ -->
+<div id="about" class="page">
+  <div class="section">
+    <div class="section-sub">Our Story</div>
+    <h2 class="section-title">About <span>Us</span></h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>The <strong>Silver Sluggers</strong> are a competitive club baseball team based in <strong>Dallas, Texas</strong>. Founded in 2024, we hit the ground running and haven't slowed down since — backing it up with <strong>back-to-back Plano World Championships</strong>.</p>
+        <p>This team is built on <strong>high motor and grit</strong>. We don't rely on talent alone — we outwork, outhustle, and outlast. Every player on this roster competes with the same relentless intensity from the first pitch to the last out.</p>
+      </div>
+      <div class="about-box">
+        <h3>Team Info</h3>
+        <div class="about-item">
+          <div class="about-icon">⚾</div>
+          <div class="about-item-text">
+            <strong>League</strong>
+            <span>PSA</span>
+          </div>
+        </div>
+        <div class="about-item">
+          <div class="about-icon">🏋</div>
+          <div class="about-item-text">
+            <strong>Practice</strong>
+            <span>Until the lights go out</span>
+          </div>
+        </div>
+        <div class="about-item">
+          <div class="about-icon">👤</div>
+          <div class="about-item-text">
+            <strong>Head Coach</strong>
+            <span>Coach Roman</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PHOTOS ══════════════ -->
+<div id="photos" class="page">
+  <div class="section">
+    <div class="section-sub">Gallery</div>
+    <h2 class="section-title">Team <span>Photos</span></h2>
+    <div class="photos-grid">
+      <!-- Placeholder slots — replace src with real images -->
+      <div class="photo-slot"><div class="photo-placeholder-icon">📷</div><span>Add Photo</span></div>
+      <div class="photo-slot"><div class="photo-placeholder-icon">📷</div><span>Add Photo</span></div>
+      <div class="photo-slot"><div class="photo-placeholder-icon">📷</div><span>Add Photo</span></div>
+      <div class="photo-slot"><div class="photo-placeholder-icon">📷</div><span>Add Photo</span></div>
+      <div class="photo-slot"><div class="photo-placeholder-icon">📷</div><span>Add Photo</span></div>
+      <div class="photo-slot"><div class="photo-placeholder-icon">📷</div><span>Add Photo</span></div>
+    </div>
+    <p style="margin-top:2rem;color:var(--silver-dark);font-size:0.85rem;">
+      To add real photos, replace the photo slots in <code style="color:var(--gold)">index.html</code> with <code style="color:var(--gold)">&lt;img&gt;</code> tags pointing to your image files.
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════ CONTACT ══════════════ -->
+<div id="contact" class="page">
+  <div class="section">
+    <div class="section-sub">Get In Touch</div>
+    <h2 class="section-title">Contact <span>Us</span></h2>
+    <div class="contact-info">
+        <h3>We'd love to hear from you</h3>
+        <div class="contact-row">
+          <div class="contact-icon">📧</div>
+          <div>
+            <div class="contact-label">Email</div>
+            <div class="contact-val">champchris@icloud.com</div>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label">Phone</div>
+            <div class="contact-val" style="color:var(--silver-dark);font-style:italic;">Coming soon</div>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label">Location</div>
+            <div class="contact-val" style="color:var(--silver-dark);font-style:italic;">Dallas / Plano, TX area</div>
+          </div>
+        </div>
+      </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Silver <span>Sluggers</span></div>
+  <p>© 2026 Silver Sluggers Baseball · Dallas, TX · All rights reserved</p>
+</footer>
+
+<script>
+  // ── PAGE NAVIGATION ──
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('nav-' + id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // ── ROSTER DATA ──
+  const players = [
+    { num: '00', name: 'Miller Stephenson', pos: 'SS' },
+    { num: '1',  name: 'Simon McGoldrick',  pos: 'Catcher' },
+    { num: '22', name: 'Lucca Martinelli',  pos: 'SS / RHP' },
+    { num: '41', name: 'Carson Melkus',     pos: 'RHP' },
+    { num: '42', name: 'Hudson Yeskie',     pos: 'LHP / 1B' },
+    { num: '58', name: 'Mellis',            pos: 'RF' },
+    { num: '67', name: 'Will Green',        pos: 'ATH' },
+    { num: '99', name: 'Jackson Long',      pos: 'RHP' },
+  ];
+
+  const grid = document.getElementById('rosterGrid');
+  players.forEach(p => {
+    const initials = p.name.split(' ').map(w => w[0]).join('');
+    grid.innerHTML += `
+      <div class="player-card">
+        <div class="player-avatar">${initials}</div>
+        <div class="player-num">#${p.num}</div>
+        <div class="player-name">${p.name}</div>
+        <div class="player-pos">${p.pos}</div>
+      </div>`;
+  });
+</script>
+</body>
+</html>
